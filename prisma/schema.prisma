@@ -1,0 +1,49 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum ShipmentStage {
+  COLLECTION_FROM_SUPPLIER
+  AT_WAREHOUSE_POL
+  IN_AIR_FREIGHT
+  ARRIVED_BGW_AIRPORT
+  CUSTOMS_CLEARANCE
+  DELIVERED_TO_CUSTOMER
+}
+
+model Shipment {
+  id            String          @id @default(cuid())
+  trackingCode  String          @unique
+  customerName  String
+  customerPhone String?
+  origin        String          @default("POL")
+  destination   String          @default("Baghdad, Iraq")
+  cargoSummary  String?
+  currentStage  ShipmentStage   @default(COLLECTION_FROM_SUPPLIER)
+  estimatedDate DateTime?
+  internalNotes String?
+  events        ShipmentEvent[]
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  @@index([currentStage])
+  @@index([createdAt])
+}
+
+model ShipmentEvent {
+  id         String        @id @default(cuid())
+  shipmentId String
+  shipment   Shipment      @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  stage      ShipmentStage
+  publicNote String?
+  updatedBy  String
+  timestamp  DateTime      @default(now())
+
+  @@index([shipmentId, timestamp])
+}
