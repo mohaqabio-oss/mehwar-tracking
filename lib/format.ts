@@ -15,10 +15,14 @@ const DATE_TIME_FORMATTER = new Intl.DateTimeFormat("en-US", {
   timeZoneName: "short",
 });
 
-export function formatDate(date: Date): string {
-  return DATE_FORMATTER.format(date);
+function toDate(value: Date | string): Date {
+  return value instanceof Date ? value : new Date(value);
 }
 
-export function formatDateTime(date: Date): string {
-  return DATE_TIME_FORMATTER.format(date);
+export function formatDate(value: Date | string): string {
+  return DATE_FORMATTER.format(toDate(value));
+}
+
+export function formatDateTime(value: Date | string): string {
+  return DATE_TIME_FORMATTER.format(toDate(value));
 }
