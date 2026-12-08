@@ -17,7 +17,13 @@ import {
 interface UpdateShipmentModalProps {
   shipment: AdminShipmentDTO | null;
   onClose: () => void;
-  onSuccess: (result: { trackingCode: string; stage: ShipmentStage }) => void;
+  onSuccess: (result: {
+    trackingCode: string;
+    customerName: string;
+    customerPhone: string | null;
+    stage: ShipmentStage;
+    publicNote: string | null;
+  }) => void;
 }
 
 function getDefaultNextStage(currentStage: ShipmentStage): ShipmentStage {
@@ -74,7 +80,10 @@ export function UpdateShipmentModal({
 
       onSuccess({
         trackingCode: result.trackingCode,
+        customerName: result.customerName,
+        customerPhone: result.customerPhone,
         stage: result.stage,
+        publicNote: result.publicNote,
       });
       router.refresh();
       onClose();

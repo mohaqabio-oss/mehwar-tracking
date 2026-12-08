@@ -22,11 +22,25 @@ export interface LoginActionState {
 }
 
 export type CreateShipmentResult =
-  | { ok: true; trackingCode: string; customerName: string }
+  | {
+      ok: true;
+      trackingCode: string;
+      customerName: string;
+      customerPhone: string | null;
+      stage: ShipmentStage;
+      publicNote: string | null;
+    }
   | { ok: false; error: string };
 
 export type UpdateShipmentResult =
-  | { ok: true; trackingCode: string; stage: ShipmentStage }
+  | {
+      ok: true;
+      trackingCode: string;
+      customerName: string;
+      customerPhone: string | null;
+      stage: ShipmentStage;
+      publicNote: string | null;
+    }
   | { ok: false; error: string };
 
 function getOptionalString(value: FormDataEntryValue | null): string | null {
@@ -146,6 +160,8 @@ export async function createShipmentAction(
         select: {
           trackingCode: true,
           customerName: true,
+          customerPhone: true,
+          currentStage: true,
         },
       });
 
@@ -155,6 +171,9 @@ export async function createShipmentAction(
         ok: true,
         trackingCode: created.trackingCode,
         customerName: created.customerName,
+        customerPhone: created.customerPhone,
+        stage: created.currentStage,
+        publicNote: initialPublicNote,
       };
     } catch (error) {
       const isUniqueCollision =
@@ -208,7 +227,12 @@ export async function updateShipmentAction(
   try {
     const existing = await prisma.shipment.findUnique({
       where: { id: shipmentId },
-      select: { id: true, trackingCode: true },
+      select: {
+        id: true,
+        trackingCode: true,
+        customerName: true,
+        customerPhone: true,
+      },
     });
 
     if (!existing) {
@@ -241,7 +265,10 @@ export async function updateShipmentAction(
     return {
       ok: true,
       trackingCode: existing.trackingCode,
+      customerName: existing.customerName,
+      customerPhone: existing.customerPhone,
       stage: stageRaw,
+      publicNote,
     };
   } catch (error) {
     console.error("Failed to update shipment:", error);

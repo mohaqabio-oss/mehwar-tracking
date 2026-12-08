@@ -2,13 +2,20 @@
 
 import { useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import type { ShipmentStage } from "@prisma/client";
 import { AlertCircle, Loader2, Plus, X } from "lucide-react";
 import { createShipmentAction } from "@/app/admin/actions";
 
 interface NewShipmentModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSuccess: (result: { trackingCode: string; customerName: string }) => void;
+  onSuccess: (result: {
+    trackingCode: string;
+    customerName: string;
+    customerPhone: string | null;
+    stage: ShipmentStage;
+    publicNote: string | null;
+  }) => void;
 }
 
 export function NewShipmentModal({
@@ -39,6 +46,9 @@ export function NewShipmentModal({
       onSuccess({
         trackingCode: result.trackingCode,
         customerName: result.customerName,
+        customerPhone: result.customerPhone,
+        stage: result.stage,
+        publicNote: result.publicNote,
       });
       router.refresh();
       onClose();
